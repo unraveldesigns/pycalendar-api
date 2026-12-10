@@ -104,4 +104,4 @@ The label of an [estimated](holidays.md#follow-the-estimated-dates) religious ho
 
 ## See also
 
-- Reference: [`TaggedCalendarResource`](../reference-docs/domains.md#pycalendar_api.domains.tagged.TaggedCalendarResource), [`TaggedMonth`](../reference-docs/models.md#pycalendar_api.models.TaggedMonth), [`TaggedDay`](../reference-docs/models.md#pycalendar_api.models.TaggedDay)
+- Reference: [`TaggedCalendarResource`](../reference-docs/domains.md#pycalendar_api.domains.tagged.TaggedCalendarResource), [`TaggedMonth`](../reference-docs/models.md#pycalendar_api.models.TaggedMonth), [`TaggedDay`](../reference-docs/models.md#pycalendar_api.models.TaggedDay), [`DayKind`](../reference-docs/properties.md#pycalendar_api.properties.DayKind)

@@ -113,14 +113,21 @@ def test_client_kwargs(fake_server: FakeServer):
     """Extra httpx arguments are passed through, user event hooks run after the default ones"""
     responses = []
     fake_server.route('/health', {'api_status': 'UP', 'appname': 'calendar-api'})
-    client_kwargs = {
-        'event_hooks': {'response': [responses.append]},
-        'limits': httpx.Limits(max_connections=1),
-    }
+    client_kwargs = {'event_hooks': {'response': [responses.append]}}
     with CalendarApi('key', transport=httpx.MockTransport(fake_server), client_kwargs=client_kwargs) as api:
         api.health()
     assert len(responses) == 1
     assert 'x-timestamp' in fake_server.last.headers
+
+
+@pytest.mark.parametrize("proxy", [None, PROXY])
+@pytest.mark.parametrize("api_cls", [CalendarApi, AsyncCalendarApi])
+def test_client_kwargs_of_the_transport(api_cls: type, proxy: str | None):
+    """httpx only uses them to build its own transport: they must reach ours"""
+    api = api_cls('key', proxy=proxy, client_kwargs={'limits': httpx.Limits(max_connections=10), 'http1': False})
+    pool = pool_of(api.client)
+    assert pool._max_connections == 10
+    assert pool._http1 is False
 
 
 # ---- Proxies ----

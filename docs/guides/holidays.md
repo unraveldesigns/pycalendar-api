@@ -116,4 +116,4 @@ Estimates are not available for every future year, see [Years covered](../how-it
 
 ## See also
 
-- Reference: [`HolidaysResource`](../reference-docs/domains.md#pycalendar_api.domains.holidays.HolidaysResource), [`Holiday`](../reference-docs/models.md#pycalendar_api.models.Holiday), [`HolidayCheckResult`](../reference-docs/models.md#pycalendar_api.models.HolidayCheckResult)
+- Reference: [`HolidaysResource`](../reference-docs/domains.md#pycalendar_api.domains.holidays.HolidaysResource), [`Holiday`](../reference-docs/models.md#pycalendar_api.models.Holiday), [`HolidayCheckResult`](../reference-docs/models.md#pycalendar_api.models.HolidayCheckResult), [`CalHolidayType`](../reference-docs/properties.md#pycalendar_api.properties.CalHolidayType), [`CalHolidayStatus`](../reference-docs/properties.md#pycalendar_api.properties.CalHolidayStatus)

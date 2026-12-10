@@ -43,16 +43,15 @@ def test_from_env_missing_key(monkeypatch: pytest.MonkeyPatch):
         CalendarApi.from_env()
 
 
-def test_configuration_errors_are_calendar_api_errors(monkeypatch: pytest.MonkeyPatch, tmp_path):
-    """`except CalendarAPIError` covers the configuration errors"""
-    monkeypatch.delenv(CONSTANTS.APPLICATION_APIKEY, raising=False)
-    with pytest.raises(CalendarAPIError):
-        CalendarApi.from_env()
-
-    with pytest.raises(CalendarAPIError):
+def test_from_config_file_missing(tmp_path):
+    with pytest.raises(ConfigurationError):
         CalendarApi.from_config_file(tmp_path / 'missing.toml')
 
+
+def test_configuration_error_is_a_calendar_api_error():
+    """`except CalendarAPIError` covers the configuration errors"""
     assert issubclass(ConfigurationError, CalendarAPIConfigError)
+    assert issubclass(ConfigurationError, CalendarAPIError)
 
 
 def test_from_config_file(tmp_path):

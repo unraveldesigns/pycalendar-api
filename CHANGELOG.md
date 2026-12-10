@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ### Bug Fixes
 
+- `client_kwargs`: the `limits`, `http1` and `http2` options of `httpx` were ignored
+
+## [1.1.0](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.1.0) - 2026-12-10
+
+### Bug Fixes
+
 - `ConfigurationError` is now a `CalendarAPIError`: `except CalendarAPIError` covers a missing API key or configuration file. `ConfigurationError` and `CalendarAPIConfigError`, its parent, are exported from `pycalendar_api`
 - The error messages that were still in French are in English
 

@@ -1,6 +1,5 @@
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from functools import cached_property
 
 from pycalendar_api.properties import DayKind
 
@@ -70,9 +69,9 @@ class TaggedMonth:
     def from_json(cls, data: dict, **kwargs) -> "TaggedMonth":
         return cls(**data)
 
-    @cached_property
+    @property
     def days(self) -> list[TaggedDay]:
-        """Ordered days of the month, without the `None` padding of the weeks. Computed once"""
+        """Ordered days of the month, without the `None` padding of the weeks"""
         return [d for week in self.weeks for d in week if d is not None]
 
     def __iter__(self) -> Iterator[TaggedDay]:
@@ -95,9 +94,9 @@ class TaggedYear:
     def from_json(cls, data: dict, **kwargs) -> "TaggedYear":
         return cls(**data)
 
-    @cached_property
+    @property
     def days(self) -> list[TaggedDay]:
-        """Ordered days of the year. Computed once"""
+        """Ordered days of the year"""
         return [d for m in self.months for d in m.days]
 
     def __iter__(self) -> Iterator[TaggedDay]:

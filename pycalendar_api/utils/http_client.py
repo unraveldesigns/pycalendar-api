@@ -10,6 +10,9 @@ from .app_utils import get_app_version
 
 logger = logging.getLogger(__name__)
 
+# `httpx` client options which configure the transport: ignored by the client when a transport is given
+TRANSPORT_OPTIONS = ("limits", "http1", "http2")
+
 
 def add_timestamp(request):
     request.headers["x-timestamp"] = str(datetime.datetime.now().isoformat())
@@ -89,6 +92,7 @@ def _make_client[C: (httpx.Client, httpx.AsyncClient)](
             retries=retries,
             verify=build_ssl_context(verify=verify, cert=cert, cert_key=cert_key, trust_env=trust_env),
             proxy=resolve_proxy(base_url, proxy=proxy, trust_env=trust_env),
+            **{k: client_kwargs[k] for k in TRANSPORT_OPTIONS if k in client_kwargs},
         )
 
     clt = client_cls(

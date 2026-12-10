@@ -13,7 +13,6 @@ ChoicesScope = Literal['function', 'class', 'module', 'package', 'session']
 FAKE_APIKEY = "test-apikey"
 
 
-
 @pytest.fixture(name='clear_settings_cache')
 def fx_clear_settings_cache():
     """Isolate the test from the settings cached by `load_settings`"""

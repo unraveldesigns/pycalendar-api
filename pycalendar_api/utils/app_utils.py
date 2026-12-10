@@ -49,34 +49,32 @@ def to_date(value: str|None) -> dt.date:
     if value in (None, '', 'None', '-'):
         return None
 
-    if isinstance(value, str):
-        # Fast path: ISO format, as returned by the API
-        try:
-            return dt.date.fromisoformat(value)
-        except ValueError:
-            pass
+    if not isinstance(value, str):
+        return value
+
+    # Fast path: ISO format, as returned by the API
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        pass
 
     try:
-        if isinstance(value, str):
-            sep = ' '
-            dayfirst = True
+        sep = ' '
+        dayfirst = True
 
-            if '-' in value:
-                sep = '-'
-            elif '/' in value:
-                sep = '/'
-            elif '.' in value:
-                sep = '.'
+        if '-' in value:
+            sep = '-'
+        elif '/' in value:
+            sep = '/'
+        elif '.' in value:
+            sep = '.'
 
-            first, *sp_value = value.split(sep)
-            # Strings must not be interpreted as MM/DD/YYYY
-            if int(first) > 31:
-                dayfirst = False
+        first, *sp_value = value.split(sep)
+        # Strings must not be interpreted as MM/DD/YYYY
+        if int(first) > 31:
+            dayfirst = False
 
-            return parser.parse(value, dayfirst=dayfirst).date()
-
-        else:
-            return value
+        return parser.parse(value, dayfirst=dayfirst).date()
 
     except (ValueError, parser.ParserError) as err:
         msg = f"to_date: Malformed date: {value}"

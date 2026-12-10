@@ -39,17 +39,14 @@ class BDaysCalls(BaseMixin):
         return ApiCall(self.endpoint_by_operation('previous'), params={'date': date}, model_type=PreviousDate)
 
     def _span_call(self, year: int, *, month: int=None, quarter: int=None, semester: int=None) -> ApiCall:
-        args = (month, quarter, semester)
-        t_args = sum([x is None for x in args])
-        # At most one argument must be provided.
-        # Count the None arguments: t_args is 0 or 1 when several of them are provided
-        if t_args < 2:
+        n_given = sum(x is not None for x in (month, quarter, semester))
+        if n_given > 1:
             raise CalendarAPIParamError(f"Pass ONLY one of the args: `month` or `quarter` or `semester`, received: {month=}, {quarter=}, {semester=}")
 
         key = None
         params = {'year': year}
 
-        if t_args == 3:  # Span Year => All args are None
+        if n_given == 0:  # Span Year
             key = 'span:year'
         elif month:  # Span Month
             params['month'] = month

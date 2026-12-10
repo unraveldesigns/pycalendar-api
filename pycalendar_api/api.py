@@ -37,12 +37,7 @@ class _BaseCalendarApi:
 
     @classmethod
     def from_env(cls, *, transport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions]) -> Self:
-        """Use the API key of the `PYCALENDAR_APIKEY` environment variable
-
-        Args:
-            transport (optional): See the constructor
-            client_kwargs (dict, optional): See the constructor
-            **http_options: See the constructor
+        """Use the API key of the `PYCALENDAR_APIKEY` environment variable. The arguments are those of the constructor
 
         Returns:
             Self: Configured instance
@@ -57,13 +52,10 @@ class _BaseCalendarApi:
     def from_config_file(
         cls, fpath: str, *, transport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ) -> Self:
-        """Load the configuration from the toml file.
+        """Load the configuration from the toml file. The other arguments are those of the constructor, they override the file
 
         Args:
             fpath (str): Configuration path
-            transport (optional): See the constructor
-            client_kwargs (dict, optional): See the constructor
-            **http_options: See the constructor. They override the options of the file
 
         Returns:
             Self: Configured instance
@@ -101,7 +93,8 @@ class CalendarApi(_BaseCalendarApi):
         self, apikey: str=None, config: Settings=None, *,
         transport: httpx.BaseTransport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ):
-        """
+        """Create the client
+
         Args:
             apikey (str, optional): API key. Overrides the one of `config`
             config (Settings, optional): Configuration. Default: `Settings()`
@@ -149,7 +142,7 @@ class CalendarApi(_BaseCalendarApi):
 
 
 class AsyncCalendarApi(_BaseCalendarApi):
-    """Async client of Calendar API. Exposes the same domains as `CalendarApi`, their operations are awaitable.
+    """Async client of Calendar API. Same arguments and domains as `CalendarApi`, the operations are awaitable.
 
     Can be used as an async context manager to close the underlying HTTP connections:
 
@@ -162,17 +155,6 @@ class AsyncCalendarApi(_BaseCalendarApi):
         self, apikey: str=None, config: Settings=None, *,
         transport: httpx.AsyncBaseTransport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ):
-        """
-        Args:
-            apikey (str, optional): API key. Overrides the one of `config`
-            config (Settings, optional): Configuration. Default: `Settings()`
-            transport (optional): Custom `httpx` transport (tests...). Replaces the one built from the HTTP options
-            client_kwargs (dict, optional): Extra `httpx.Client` / `httpx.AsyncClient` arguments (`limits`, `auth`, `event_hooks`...)
-            **http_options: Override the `[http_client]` options of `config` (`proxy`, `timeout`, `verify`...). See `HTTPClientConfig`
-
-        Raises:
-            TypeError: Unknown HTTP option
-        """
         super().__init__(apikey=apikey, config=config, transport=transport, client_kwargs=client_kwargs, **http_options)
         # ------ Domains APIs ------
         self.bdays = AsyncBDaysResource(self.client)
