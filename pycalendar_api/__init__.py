@@ -1,7 +1,8 @@
-from pycalendar_api.config import HTTPClientConfig, Settings, load_settings  # noqa: I001
+from pycalendar_api.config import ConfigurationError, HTTPClientConfig, Settings, load_settings  # noqa: I001
 from pycalendar_api.exceptions import (
     CalendarAPIAuthError,
     CalendarAPIClientError,
+    CalendarAPIConfigError,
     CalendarAPIError,
     CalendarAPIParamError,
 )

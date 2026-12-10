@@ -1,42 +1,28 @@
-import datetime
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cached_property
 
-from pycalendar_api.properties import CalHolidayStatus, CalHolidayType, DayKind
-from pycalendar_api.utils import to_date
+from pycalendar_api.properties import DayKind
+
+from .holidays import HolidayCheckResult
 
 
 @dataclass
-class TaggedDay:
-    """A day of the Tagged Calendar, tagged with its `day_kind`.
+class TaggedDay(HolidayCheckResult):
+    """A day of the Tagged Calendar: a `HolidayCheckResult` tagged with its `day_kind`.
 
     `holiday_type`, `status` and `description` are only defined when `is_holiday` is True.
     A holiday falling on a weekend has `is_holiday=True` and `day_kind=DayKind.WEEKEND`.
     """
-    date: datetime.date = None
     day_kind: DayKind = None
     is_business_day: bool = None
     is_weekend: bool = None
-    is_holiday: bool = None
-    holiday_type: CalHolidayType = None
-    status: CalHolidayStatus = None
-    description: str = None
     label: str = None
-    country_code: str = "MA"
 
     def __post_init__(self):
-        if self.date:
-            self.date = to_date(self.date)
+        super().__post_init__()
         if self.day_kind:
             self.day_kind = DayKind(self.day_kind)
-        if self.holiday_type:
-            self.holiday_type = CalHolidayType(self.holiday_type)
-        if self.status:
-            self.status = CalHolidayStatus(self.status)
-
-    @classmethod
-    def from_json(cls, data: dict, **kwargs) -> "TaggedDay":
-        return cls(**data)
 
 
 @dataclass
@@ -84,9 +70,9 @@ class TaggedMonth:
     def from_json(cls, data: dict, **kwargs) -> "TaggedMonth":
         return cls(**data)
 
-    @property
+    @cached_property
     def days(self) -> list[TaggedDay]:
-        """Ordered days of the month, without the `None` padding of the weeks"""
+        """Ordered days of the month, without the `None` padding of the weeks. Computed once"""
         return [d for week in self.weeks for d in week if d is not None]
 
     def __iter__(self) -> Iterator[TaggedDay]:
@@ -109,9 +95,9 @@ class TaggedYear:
     def from_json(cls, data: dict, **kwargs) -> "TaggedYear":
         return cls(**data)
 
-    @property
+    @cached_property
     def days(self) -> list[TaggedDay]:
-        """Ordered days of the year"""
+        """Ordered days of the year. Computed once"""
         return [d for m in self.months for d in m.days]
 
     def __iter__(self) -> Iterator[TaggedDay]:

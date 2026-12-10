@@ -10,7 +10,7 @@ import httpx
 import pytest
 
 from pycalendar_api import AsyncCalendarApi, CalendarApi, HTTPClientConfig, Settings
-from pycalendar_api.config import HTTPClientOptions, load_settings
+from pycalendar_api.config import CONSTANTS, HTTPClientOptions, load_settings
 from pycalendar_api.utils import get_http_client, get_http_client_async
 from pycalendar_api.utils.http_client import build_ssl_context, resolve_proxy
 
@@ -24,14 +24,12 @@ PROXY_ENV_VARS = ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'REQUEST
 
 
 @pytest.fixture(name='clean_env', autouse=True)
-def fx_clean_env(monkeypatch: pytest.MonkeyPatch):
+def fx_clean_env(monkeypatch: pytest.MonkeyPatch, clear_settings_cache):
     """Isolate the tests from the proxy variables of the machine running them"""
     for var in PROXY_ENV_VARS:
         monkeypatch.delenv(var, raising=False)
         monkeypatch.delenv(var.lower(), raising=False)
-    load_settings.cache_clear()
-    yield monkeypatch
-    load_settings.cache_clear()
+    return monkeypatch
 
 
 def pool_of(client: httpx.Client | httpx.AsyncClient):
@@ -86,8 +84,14 @@ def test_client_overrides(api_cls: type):
     assert api.client.timeout == httpx.Timeout(30, read=60)
 
 
+@pytest.mark.parametrize(("read_timeout", "expected"), [(None, 50), (0, 0), (2, 2)])
+def test_read_timeout_defaults_to_five_times_the_timeout(read_timeout: float | None, expected: float):
+    with get_http_client(timeout=10, read_timeout=read_timeout) as client:
+        assert client.timeout == httpx.Timeout(10, read=expected)
+
+
 def test_overrides_without_apikey_do_not_mutate_the_cached_settings(clean_env: pytest.MonkeyPatch):
-    clean_env.setenv('PYCALENDAR_APIKEY', 'env-key')
+    clean_env.setenv(CONSTANTS.APPLICATION_APIKEY, 'env-key')
     with CalendarApi.from_env(proxy=PROXY) as api:
         assert api.config.http_client.proxy == PROXY
     assert load_settings(from_env=True).http_client.proxy is None
@@ -101,7 +105,7 @@ def test_from_config_file_overrides_the_file(tmp_path):
 
 
 def test_unknown_option_raises():
-    with pytest.raises(TypeError, match="Valid options"):
+    with pytest.raises(TypeError, match="proxies"):
         CalendarApi('key', proxies=PROXY)
 
 

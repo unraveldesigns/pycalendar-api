@@ -17,6 +17,7 @@ class HealthsCalls(BaseMixin):
 
 
 class HealthsResource(SyncResourceMixin, HealthsCalls):
+    """Health of the API, available as `api.health()`"""
 
     def api(self) -> ApiHealth:
         """Check the health of the API. Serves as a heartbeat for integrations.

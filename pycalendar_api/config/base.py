@@ -12,12 +12,14 @@ from .utils import dict_to_toml, toml_doc_to_dict
 
 @dataclass
 class ConfigSection:
+    """Base class of the configuration sections, loaded from and saved to a `toml` file"""
     section: ClassVar[str] = 'root'
     key: ClassVar[str|None] = None
     encoding: ClassVar[str] = CONSTANTS.ENCODING
     appname: ClassVar[str] = CONSTANTS.APPLICATION_NAME
 
     def duplicate(self) -> Self:
+        """Independent copy of the configuration"""
         return self.__class__(**asdict(self))
 
     def get_sections(self) -> list["ConfigSection"]:
@@ -25,33 +27,44 @@ class ConfigSection:
         return rv
 
     def save_current_config(self, fpath: str|Path, *, sort_keys: bool=False, include_section: bool=True):
+        """Save the configuration to a `toml` file
+
+        Args:
+            fpath (str | Path): Path of the file, overwritten if it exists
+            sort_keys (bool, optional): Sort the keys of the file
+            include_section (bool, optional): Nest the options under the section name
+
+        Raises:
+            ConfigurationError: The configuration cannot be written as toml
+        """
         fpath = Path(fpath)
         dico = dict_to_toml(asdict(self))
         try:
             if include_section and self.section != 'root':
                 dico = {self.section: dico}
             fpath.write_text(tk.dumps(dico, sort_keys=sort_keys), encoding=self.encoding)
-            msg = f"Configuration de {self.section} sauvegardée dans le fichier -> {fpath}"
+            msg = f"Configuration of {self.section} saved to the file -> {fpath}"
             print(msg)
         except tk.exceptions.TOMLKitError as err:
             raise ConfigurationError(err)
 
     @classmethod
     def from_config_file(cls, fpath: str|Path, *, with_section: bool=True) -> "ConfigSection":
-        """Charge la configuration depuis un fichier toml respectant la structure attendue.
+        """Load the configuration from a `toml` file
 
         Args:
-            fpath (str): Chemin du fichier de configuration `.toml`
+            fpath (str | Path): Path of the `.toml` file
+            with_section (bool, optional): The options are nested under the section name
 
         Returns:
-            DatashopConfig: Instance configurée selon le fichier renseigné.
+            ConfigSection: Instance configured from the file
 
         Raises:
-            ConfigurationError: Si `strict=True` et que le fichier de configuration n'existe pas!
+            ConfigurationError: The file does not exist or cannot be read
         """
         fpath = Path(fpath)
         if not fpath.exists():
-            raise ConfigurationError(f"Le chemin du fichier de configuration n'existe pas. {fpath=}")
+            raise ConfigurationError(f"The configuration file does not exist. {fpath=}")
 
         dico = {}
         try:
@@ -60,7 +73,7 @@ class ConfigSection:
 
             dico = toml_doc_to_dict(dico)
         except PermissionError:
-            msg = f"Accès refusé au chemin {fpath=}"
+            msg = f"Permission denied: {fpath=}"
             raise ConfigurationError(msg)
 
         if cls.section == 'root':
@@ -78,4 +91,5 @@ class ConfigSection:
                 return cls(**dico.get(cls.key, {}))
 
     def to_dict(self) -> dict:
+        """Options of the section as a `dict`"""
         return asdict(self)

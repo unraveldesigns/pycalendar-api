@@ -1,24 +1,24 @@
 # noqa: N818
 # ------ Client HTTP -----
 class CalendarAPIError(Exception):
-    """Classe de base pour les exceptions client de Calendar API Client"""
+    """Base class of the exceptions raised by the Calendar API client"""
 
 class CalendarAPIClientError(CalendarAPIError):
-    """Exceptions liées au client HTTPX de Calendar API Client"""
+    """The API answered with an error status (>= 400), or with a body which is not a valid JSON"""
 
 class CalendarAPIAuthError(CalendarAPIClientError):
-    """Exceptions liées à l'authetification du client Calendar API Client"""
+    """The API rejected the API key (status 401 or 403)"""
 
 class CalendarAPIStructError(CalendarAPIError):
-    """Exceptions liées à la construction du modèle depuis la réponse Json"""
+    """The model could not be built from the JSON response"""
 
 class CalendarAPIParamError(CalendarAPIError):
-    """Exceptions liées aux paramètres mal renseignés"""
+    """Invalid parameters, rejected by the client before any request is sent"""
 
 class CalendarAPIConfigError(CalendarAPIError):
-    """Exceptions liées à la configuration du client"""
+    """Base class of the client configuration errors"""
 
-ERROR_MESSAGE = "La reponse n'a pas de message d'erreur sous la clé {error_key}.\nstatus_code={status_code}\ntext_body={text_body}\nurl={url}"
+ERROR_MESSAGE = "The response has no error message under the key {error_key}.\nstatus_code={status_code}\ntext_body={text_body}\nurl={url}"
 
 def default_message(response, error_key: str='detail') -> str:
     return ERROR_MESSAGE.format(

@@ -13,7 +13,7 @@ def random_secret_key(n: int=48) -> str:
 
 
 def dict_to_toml(dico: dict) -> dict:
-    """Adapte un dict pour etre exporté vers TOML"""
+    """Adapt a dict to be exported to TOML"""
     rv = {}
     for k, v in dico.items():
         if v in (None, MISSING):
@@ -54,14 +54,13 @@ def replace_none_with_none_val(val):
 
 
 def default_value_or_factory(field: Field):
-    """Retourne et adapte la valeur par défaut définie au niveau du Field d'un dataclass
-    Le besoin est un fichier ENV par défaut, transforme None en "UNDEFINED"
+    """Default value of a dataclass Field, adapted for a default ENV file: None becomes "UNDEFINED"
 
     Args:
         field (Field): dataclasses field
 
     Returns:
-        Any: La valeur par défaut ou "UNDEFINED" si cette dernière est None
+        Any: The default value, or "UNDEFINED" if it is None
     """
     if field.default is not MISSING:
         return replace_none_with_none_val(field.default)

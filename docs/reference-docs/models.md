@@ -1,36 +1,59 @@
 # Response models
 
+The dataclasses returned by the [resources](domains.md). Dates and enums are already converted to Python objects.
+
+## Holidays
+
 ::: pycalendar_api.models.Holiday
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.HolidayCheckResult
-    :docstring:
+    options:
+      heading_level: 3
+
+## Business Days
+
+::: pycalendar_api.models.DateSeries
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.DaysCount
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.CalSpan
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.NextDate
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.PreviousDate
-    :docstring:
-
-::: pycalendar_api.models.ApiHealth
-    :docstring:
+    options:
+      heading_level: 3
 
 ## Tagged Calendar
 
 ::: pycalendar_api.models.TaggedYear
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.TaggedMonth
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.TaggedDay
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.models.TaggedDaysCount
-    :docstring:
+    options:
+      heading_level: 3
+
+## Health
+
+::: pycalendar_api.models.ApiHealth
+    options:
+      heading_level: 3

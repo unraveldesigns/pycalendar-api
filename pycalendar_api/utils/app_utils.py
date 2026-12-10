@@ -4,12 +4,11 @@ from dateutil import parser
 
 
 class UtilsError(Exception):
-    """Exception de base des fonctions du module Utils"""
+    """Base exception of the Utils functions"""
 
 
 def get_app_version() -> dict:
-    """Construit le metadata de l'application en cours
-    """
+    """Version metadata of the installed package"""
     try:
         # importlib.metadata.version('calendar_api')
         from pycalendar_api import __version__ as v
@@ -29,7 +28,18 @@ def get_app_version() -> dict:
 
 
 def to_date(value: str|None) -> dt.date:
-    """Retourne une date depuis un string, format dd/mm/yyyy ou dd-mm-yyyy ou dd.mm.yyyy"""
+    """Convert a string to a date
+
+    Args:
+        value (str | None): ISO date (`yyyy-mm-dd`) or day first date (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`).
+            A `date` is returned as is, a `datetime` is truncated
+
+    Returns:
+        datetime.date: The date. `None` for an empty value (`None`, `""`, `"None"`, `"-"`)
+
+    Raises:
+        UtilsError: The date is malformed
+    """
     if isinstance(value, dt.datetime):
         return value.date()
 
@@ -38,6 +48,13 @@ def to_date(value: str|None) -> dt.date:
 
     if value in (None, '', 'None', '-'):
         return None
+
+    if isinstance(value, str):
+        # Fast path: ISO format, as returned by the API
+        try:
+            return dt.date.fromisoformat(value)
+        except ValueError:
+            pass
 
     try:
         if isinstance(value, str):
@@ -52,7 +69,7 @@ def to_date(value: str|None) -> dt.date:
                 sep = '.'
 
             first, *sp_value = value.split(sep)
-            # Test pour éviter que les cdc ne soient interprétées MM/DD/YYYY
+            # Strings must not be interpreted as MM/DD/YYYY
             if int(first) > 31:
                 dayfirst = False
 
@@ -62,13 +79,21 @@ def to_date(value: str|None) -> dt.date:
             return value
 
     except (ValueError, parser.ParserError) as err:
-        msg = f"to_date: La date passée est mal formatée: {value}"
+        msg = f"to_date: Malformed date: {value}"
         raise UtilsError(msg) from err
 
 
 def to_datetime(value: str) -> dt.datetime:
-    """
-    Retourne un datetime depuis un string, format dd/mm/yyyy ou dd-mm-yyy
+    """Convert a string to a datetime
+
+    Args:
+        value (str): ISO or day first date (`dd/mm/yyyy`, `dd-mm-yyyy`, `dd.mm.yyyy`), with an optional time
+
+    Returns:
+        datetime.datetime: The datetime. `None` for an empty value (`None`, `""`, `"None"`)
+
+    Raises:
+        UtilsError: The date is malformed
     """
     if value in (None, '', 'None'):
         return None
@@ -102,18 +127,21 @@ def to_datetime(value: str) -> dt.datetime:
             return value
 
     except (ValueError, parser.ParserError) as err:
-        msg = f"to_datetime: La date passée est mal formatée: {value}"
+        msg = f"to_datetime: Malformed date: {value}"
         raise UtilsError(msg) from err
 
 
 def to_bool(value: str|int) -> bool:
-    """Convertit une cdc en booléen selon un mapping simple
+    """Convert a string to a boolean, from its English or French spelling (`yes`, `true`, `oui`, `vrai`, `1`...)
 
     Args:
-        value (`str`): Une valeur décrivant un état booléan
+        value (str | int): Value describing a boolean state, case insensitive
 
     Returns:
-        `bool`: True ou False
+        bool: True or False
+
+    Raises:
+        UtilsError: The value is not recognized
     """
     svalue = str(value)
 
@@ -134,18 +162,21 @@ def to_bool(value: str|int) -> bool:
         return dico[svalue.lower()]
 
     except KeyError:
-        msg = f"to_bool: La valeur passée ne peut être convertie en bool. reçu : {value}"
+        msg = f"to_bool: The value cannot be converted to bool. Got: {value}"
         raise UtilsError(msg)
 
 
 def to_float(float_value: str) -> float:
-    """Valide et convertit un texte qui représente un nombre rationnel.
+    """Convert a string to a float. The decimal separator can be a comma
 
     Args:
-        float_value (`str`): Valeur en texte
+        float_value (str): Number as text
 
     Returns:
-        `float`: Le nombre en unité de base
+        float: The number. `0` for `"NC"`, `"ND"`, `"-"` and `""`, `None` for `None`
+
+    Raises:
+        UtilsError: The value is not a number
     """
     if float_value is None:
         return None
@@ -162,18 +193,21 @@ def to_float(float_value: str) -> float:
             if ',' in float_value:
                 return float(float_value.replace(',', '.').replace(' ', ''))
 
-        msg = f"to_float: La valeur passée ne peut être convertie en float. reçu : {float_value}"
+        msg = f"to_float: The value cannot be converted to float. Got: {float_value}"
         raise UtilsError(msg)
 
 
 def to_int(int_value: str) -> int:
-    """Valide un texte qui représente un nombre entier.
+    """Convert a string to an integer
 
     Args:
-        int_value (`str`): nombre entier en texte
+        int_value (str): Integer as text
 
     Returns:
-        `int`: Le nombre entier en unité de base
+        int: The integer. `None` for `None`
+
+    Raises:
+        UtilsError: The value is not an integer
     """
     if int_value is None:
         return None
@@ -183,5 +217,5 @@ def to_int(int_value: str) -> int:
         return ivalue
 
     except (TypeError, ValueError):
-        msg = f"to_int: La valeur passée ne peut être convertie en int. reçu : {int_value}"
+        msg = f"to_int: The value cannot be converted to int. Got: {int_value}"
         raise UtilsError(msg)

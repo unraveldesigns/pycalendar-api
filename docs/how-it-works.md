@@ -1,47 +1,54 @@
-# How it works
+# How it Works
 
-## Religious holidays
-
-Religious holidays are `Official` when the moon sightings confirm it, therefore all future `Religious` holidays are estimated.
-
-Once confirmed, the status of the `HolidayStatus` changes to `HolidayStatus.OFFICIAL`.
+The rules behind the dates returned by the API.
 
 ## National holidays
 
-National holidays are defined in the gregorian calendar.
+National holidays have a fixed date in the Gregorian calendar.
 
-## Kingdom days
+Morocco is a kingdom, and some of them depend on the reigning King: his accession to the throne (*Fête du trône*) and his birthday (*Fête de la jeunesse*).
 
-Since Morocco is a Kingdom (Royaume du Maroc), there are holidays which depend on the birthday of the current King and the day of his coronation.
+## Religious holidays
+
+Religious holidays follow the Hijri calendar, where a month starts with the sighting of the moon. Their exact date is only known a few days ahead.
+
+- Before the moon sighting, the date is calculated and its status is `CalHolidayStatus.ESTIMATED`. **It may shift by one day.**
+- Once confirmed, the status changes to `CalHolidayStatus.OFFICIAL`.
+
+## Exceptional holidays
+
+The government sometimes grants an additional day off, for instance to extend Aid al Fitr. Its type is `CalHolidayType.EXCEPTIONAL`.
 
 ## Weekends
 
-Weekends (Saturday and Sunday) are considered as days off in our API. The Holidays and Business days endpoints do not return them,
-the Tagged Calendar returns them tagged as `WEEKEND`.
-Officially only the Sunday is a dayoff, but since the whole economy works from Monday - Friday, we decided to consider them both for a better user/developper experience.
+Saturdays and Sundays are days off. Officially only Sunday is, but since the economy runs from Monday to Friday, we consider both for a better user and developer experience.
 
-## Tagged Calendar
+## What each API returns
 
-The Tagged Calendar merges the Holidays and the Business days in a single view: every day of the period is returned with one `DayKind`.
-
-- `BUSINESS`: an open business day (`is_business_day=True`)
-- `WEEKEND`: a Saturday or a Sunday. **A holiday falling on a weekend is a `WEEKEND`**, it keeps `is_holiday=True`, its type, status and description
-- `HOLIDAY`: a holiday falling on a weekday
-
-Thanks to this rule, the `counts` by kind (`business_days + weekend_days + holidays`) always equal the number of days of the period.
-
-Each month is laid out in **ISO weeks** (Monday → Sunday) with `weekday_labels` as column headers; the days of the previous and next months are `None`, so `weeks` can be rendered directly as a calendar grid.
-`label` is a ready to display text, ie: `Jan 14 — Nouvel an amazigh`, `Jan 3 — Weekend`, `Jan 5 — Business day`. An estimated religious holiday ends with ` (estimated)`.
-
-Like the Holidays endpoints, exceptional holidays are not exposed, those days are tagged as regular days.
-The Tagged Calendar covers the years **2000 → 2040**.
-
-## Data Model
-
-All Holidays follow the `SCD Type 2` approach for keeping the history. The implication is that you won't find Holidays when they weren't defined.
+| | [Holidays](guides/holidays.md) | [Business Days](guides/business-days.md) | [Tagged Calendar](guides/tagged-calendar.md) |
+| --- | --- | --- | --- |
+| **National or religious holiday** | Returned | Day off | `HOLIDAY` |
+| **Estimated religious holiday** | Returned, with the status `Estimated` | Day off | `HOLIDAY` |
+| **Exceptional holiday** | Returned | Day off | Not tagged: a regular day |
+| **Holiday on a weekend** | Returned | Day off | `WEEKEND`, with `is_holiday=True` |
+| **Weekend** | Not returned | Day off | `WEEKEND` |
 
 ## History
 
-Religious holidays are qualidfied since **2006**. More years will be added up to **1985**.
+A holiday is returned from the year it came into force, not before. For instance, the Amazigh New Year (January 14th) only appears from 2024 onwards.
 
-<script defer src="https://odometer.calendar-api.ma/script.js" data-website-id="3b3a9e56-7e3a-4c20-b6b4-fce013629789" data-tag="docs"></script>
+Holidays are stored as a [slowly changing dimension of type 2](https://en.wikipedia.org/wiki/Slowly_changing_dimension), which keeps the past calendars as they were.
+
+## Years covered
+
+| | Years |
+| --- | --- |
+| **National holidays** | Every year, see [History](#history) |
+| **Religious holidays** | From **2006**. Earlier years will be added, back to **1985** |
+| **Business Days** | **1990 to 2044**, the API returns an error for the other years |
+| **Tagged Calendar** | **2000 to 2040** |
+
+Two limits to keep in mind:
+
+- **Future years.** Religious holidays are added progressively: as of December 2026, the estimates stop at 2027. The following years only contain the national holidays, so **their business days are overestimated**.
+- **Past years.** Some religious holidays that fell on a weekend are missing. The business days are not affected.

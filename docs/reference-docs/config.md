@@ -1,20 +1,15 @@
-# Configuration and Settings
+# Config
 
-CalendarApi comes with a lightweight `toml` config loader and parser for advanced usage.
+See the [Configuration](../guides/configuration.md) guide for how to use these.
 
-The HTTP options (`HTTPClientConfig`) can also be passed to `CalendarApi` / `AsyncCalendarApi` as keyword arguments (`HTTPClientOptions`), see the [Configuration](../index.md#configuration) section.
-
-::: pycalendar_api.config.base.ConfigSection
-    :docstring:
-
-::: pycalendar_api.config.settings.ApiConfig
-    :docstring:
-
-::: pycalendar_api.config.settings.HTTPClientConfig
-    :docstring:
-
-::: pycalendar_api.config.settings.HTTPClientOptions
-    :docstring:
+::: pycalendar_api.config.loader.load_settings
 
 ::: pycalendar_api.config.settings.Settings
-    :docstring:
+
+::: pycalendar_api.config.settings.ApiConfig
+
+::: pycalendar_api.config.settings.HTTPClientConfig
+
+::: pycalendar_api.config.settings.HTTPClientOptions
+
+::: pycalendar_api.config.base.ConfigSection

@@ -9,7 +9,10 @@ from pycalendar_api.utils import to_date
 
 @dataclass
 class DateSeries:
-    """Represents a collection of dates with its metadata"""
+    """Sorted collection of unique dates with its metadata
+
+    The dates are under `serie`. The object itself can be iterated, indexed, measured (`len`) and tested with `in`.
+    """
 
     ref: str
     min_date: date = None

@@ -1,32 +1,47 @@
-## The exception hierarchy
+# Exceptions
 
-* CalendarAPIError
-    * CalendarAPIClientError
-        * CalendarAPIAuthError
-    * CalendarAPIStructError
-    * CalendarAPIParamError
-    * CalendarAPIConfigError
-* UtilsError
-    
+See the [Error Handling](../guides/error-handling.md) guide for what to catch, and when.
+
+## Hierarchy
+
+```text
+CalendarAPIError
+├── CalendarAPIClientError
+│   └── CalendarAPIAuthError
+├── CalendarAPIParamError
+├── CalendarAPIStructError
+└── CalendarAPIConfigError
+    └── ConfigurationError
+```
+
+[`UtilsError`](utils.md#pycalendar_api.utils.app_utils.UtilsError), raised by the conversion helpers, is not part of it.
+
 ## Exception classes
 
 ::: pycalendar_api.exceptions.CalendarAPIError
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.exceptions.CalendarAPIClientError
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.exceptions.CalendarAPIAuthError
-    :docstring:
-
-::: pycalendar_api.exceptions.CalendarAPIStructError
-    :docstring:
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.exceptions.CalendarAPIParamError
-    :docstring:
+    options:
+      heading_level: 3
+
+::: pycalendar_api.exceptions.CalendarAPIStructError
+    options:
+      heading_level: 3
 
 ::: pycalendar_api.exceptions.CalendarAPIConfigError
-    :docstring:
+    options:
+      heading_level: 3
 
-::: pycalendar_api.utils.UtilsError
-    :docstring:
+::: pycalendar_api.config.exceptions.ConfigurationError
+    options:
+      heading_level: 3

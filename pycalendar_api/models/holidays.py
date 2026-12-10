@@ -7,7 +7,7 @@ from pycalendar_api.utils import to_date
 
 @dataclass
 class Holiday:
-    """Represents a Holiday"""
+    """A holiday: its date, type, status and description (in French)"""
     description: str = None
     day: int = None
     month: int = None

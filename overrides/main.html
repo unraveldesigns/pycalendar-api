@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+  {{ super() }}
+  {# Analytics: only on the published site, not in local previews (`mkdocs serve`) #}
+  {% if config.site_url and config.site_url.startswith("https://docs.calendar-api.ma") %}
+    <script defer src="https://odometer.calendar-api.ma/script.js" data-website-id="3b3a9e56-7e3a-4c20-b6b4-fce013629789" data-tag="docs"></script>
+  {% endif %}
+{% endblock %}

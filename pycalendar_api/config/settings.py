@@ -11,7 +11,13 @@ from .constants import CONSTANTS
 
 @dataclass
 class ApiConfig(ConfigSection):
-    """API server config section"""
+    """API server config section (`[api]` in the toml file)
+
+    Attributes:
+        host: URL of the server
+        api_endpoint: Path of the API on the server
+        api_key: API key, sent in the `X-API-KEY` header
+    """
     section: ClassVar = 'api'
     host: str = "https://calendar-api.ma"
     api_endpoint: str = "/api/v1"
@@ -63,10 +69,6 @@ class HTTPClientConfig(ConfigSection):
         Raises:
             TypeError: Unknown option
         """
-        unknown = set(options) - {f.name for f in fields(self)}
-        if unknown:
-            msg = f"Unknown HTTP client option(s) {sorted(unknown)}. Valid options: {[f.name for f in fields(self)]}"
-            raise TypeError(msg)
         return replace(self, **options)
 
 
@@ -86,7 +88,12 @@ class HTTPClientOptions(TypedDict, total=False):
 
 @dataclass
 class Settings(ConfigSection):
-    """pycalendar_api client config file"""
+    """Configuration of the client
+
+    Attributes:
+        api: API server options
+        http_client: HTTP client options
+    """
     section: ClassVar = 'root'
     api: ApiConfig = field(default_factory=ApiConfig)
     http_client: HTTPClientConfig = field(default_factory=HTTPClientConfig)
@@ -99,20 +106,17 @@ class Settings(ConfigSection):
                 instance = f.type(**attr)
                 setattr(self, f.name, instance)
 
-    def create_http_client(self, transport: httpx.BaseTransport=None, client_kwargs: dict=None) -> httpx.Client:
-        return get_http_client(
-            transport=transport,
-            base_url=self.api.api_base_url,
-            headers=self.api.api_key_header,
+    def _client_options(self, client_kwargs: dict=None) -> dict:
+        """Arguments of `get_http_client` / `get_http_client_async`"""
+        return {
+            "base_url": self.api.api_base_url,
+            "headers": self.api.api_key_header,
             **self.http_client.to_dict(),
             **(client_kwargs or {}),
-        )
+        }
+
+    def create_http_client(self, transport: httpx.BaseTransport=None, client_kwargs: dict=None) -> httpx.Client:
+        return get_http_client(transport=transport, **self._client_options(client_kwargs))
 
     def create_http_client_async(self, transport: httpx.AsyncBaseTransport=None, client_kwargs: dict=None) -> httpx.AsyncClient:
-        return get_http_client_async(
-            transport=transport,
-            base_url=self.api.api_base_url,
-            headers=self.api.api_key_header,
-            **self.http_client.to_dict(),
-            **(client_kwargs or {}),
-        )
+        return get_http_client_async(transport=transport, **self._client_options(client_kwargs))

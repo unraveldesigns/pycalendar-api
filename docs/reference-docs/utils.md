@@ -1,14 +1,15 @@
-# Helper functions
+# Utils
 
-Helper functions of the module, we added them for documentation purpose and we think thath it may be useful
-for scripting and prototyping
+Helper functions used by the client. You may find them useful for scripting and prototyping.
 
-## App Utils
+## Conversions
 
 ::: pycalendar_api.utils.app_utils
-    :docstring:
+    options:
+      heading_level: 3
 
-## HTTP Client
+## HTTP client
 
 ::: pycalendar_api.utils.http_client
-    :docstring:
+    options:
+      heading_level: 3

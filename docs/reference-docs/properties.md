@@ -1,21 +1,15 @@
 # Properties
 
-The api defines properties translated as Enums in the python-client side
+The values defined by the API, as Python enums. They are `StrEnum`: each member is also a string.
 
 ::: pycalendar_api.properties.CalHolidayType
-    :docstring:
 
 ::: pycalendar_api.properties.CalHolidayStatus
-    :docstring:
 
 ::: pycalendar_api.properties.DayKind
-    :docstring:
-
-::: pycalendar_api.properties.CalMode
-    :docstring:
 
 ::: pycalendar_api.properties.CalFreq
-    :docstring:
+
+::: pycalendar_api.properties.CalMode
 
 ::: pycalendar_api.properties.CalStep
-    :docstring:

@@ -8,10 +8,10 @@ from .settings import Settings
 
 
 def select_confdir_path() -> Path:
-    """Retourne APPLICATION_HOME_KEY EnvVar si présent ou $HOME de l'utilisateur
+    """Configuration directory: the `PYCALENDAR_API_HOME` environment variable if defined, `~/pycalendar-api` otherwise
 
     Returns:
-        Path: Path object
+        Path: Path of the directory
     """
     config_dir = os.environ.get(CONSTANTS.APPLICATION_HOME_KEY)
     if config_dir:
@@ -24,17 +24,15 @@ def select_confdir_path() -> Path:
 
 
 def get_config_path() -> Path:
-    """La priorité est donnée à la variable d'environnement `CONSTANTS.APPLICATION_ENV_KEY`
+    """Path of the default configuration file: `pycalendar-api.toml` in the configuration directory
 
-    Par défaut pour ce projet (calendar-api): `CALENDAR_API_ENV`
+    The directory is created if needed. See `select_confdir_path`.
 
     Returns:
-        Path: Chemin du fichier de configuration
+        Path: Path of the configuration file
 
     Raises:
-        ConfigurationError:
-            - Si la valeur de `APPLICATION_ENV_KEY` n'est pas reconnue
-            - Si fichier de configuration incorrecte
+        ConfigurationError: The file does not exist
     """
     fname = f"{CONSTANTS.APPLICATION_NAME}{CONSTANTS.CONFIG_EXTENSION}"
     confdir = select_confdir_path()
@@ -44,7 +42,7 @@ def get_config_path() -> Path:
     fpath = confdir / fname
 
     if not fpath.exists():
-        msg = f"Fichier de configuration introuvable dans le dossier {confdir} sous le nom {fname}"
+        msg = f"Configuration file {fname} not found in the directory {confdir}"
         raise ConfigurationError(msg)
 
     return fpath
@@ -52,6 +50,20 @@ def get_config_path() -> Path:
 
 @lru_cache(maxsize=1)
 def load_settings(*, cache_key: str=None, from_env: bool=False) -> Settings:
+    """Load the configuration from the default file, or the API key from the environment
+
+    The last result is cached. Call `load_settings.cache_clear()` to read it again.
+
+    Args:
+        cache_key (str, optional): Another value bypasses the cached result
+        from_env (bool, optional): Only read the API key, from the `PYCALENDAR_APIKEY` environment variable
+
+    Returns:
+        Settings: Configuration
+
+    Raises:
+        ConfigurationError: The environment variable is not defined or the file does not exist
+    """
     if from_env:
         envkey = os.environ.get(CONSTANTS.APPLICATION_APIKEY)
         if not envkey:

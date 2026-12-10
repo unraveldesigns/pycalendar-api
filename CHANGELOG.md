@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Bug Fixes
+
+- `ConfigurationError` is now a `CalendarAPIError`: `except CalendarAPIError` covers a missing API key or configuration file. `ConfigurationError` and `CalendarAPIConfigError`, its parent, are exported from `pycalendar_api`
+- The error messages that were still in French are in English
+
+### Documentation
+
+- Rework the documentation: a short home page, a Getting Started, one guide per domain, plus Configuration and Error Handling
+- Fix the behaviours that were wrongly documented: exceptional holidays, order of the holidays, years covered, spans
+- Reference: add `CalendarApi`, `AsyncCalendarApi`, `DateSeries` and `ConfigurationError`
+- Shorten the README, which now links to the documentation
+- Translate the docstrings that were still in French
+
 ## [1.0.0](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.0.0) - 2026-10-28
 
 ### Features

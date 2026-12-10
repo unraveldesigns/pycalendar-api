@@ -5,12 +5,21 @@ import httpx
 import pytest
 
 from pycalendar_api import AsyncCalendarApi, CalendarApi
-from pycalendar_api.config import CONSTANTS
+from pycalendar_api.config import CONSTANTS, load_settings
 from pycalendar_api.domains.urls import ENDPOINTS
 
 ChoicesScope = Literal['function', 'class', 'module', 'package', 'session']
 
 FAKE_APIKEY = "test-apikey"
+
+
+
+@pytest.fixture(name='clear_settings_cache')
+def fx_clear_settings_cache():
+    """Isolate the test from the settings cached by `load_settings`"""
+    load_settings.cache_clear()
+    yield
+    load_settings.cache_clear()
 
 
 # ---- Live API (needs the PYCALENDAR_APIKEY environment variable) ----

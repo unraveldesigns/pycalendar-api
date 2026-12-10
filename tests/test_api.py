@@ -3,20 +3,13 @@ import inspect
 import httpx
 import pytest
 
-from pycalendar_api import AsyncCalendarApi, CalendarApi, Settings
-from pycalendar_api.config import CONSTANTS, ConfigurationError, load_settings
+from pycalendar_api import AsyncCalendarApi, CalendarApi, CalendarAPIConfigError, CalendarAPIError, Settings
+from pycalendar_api.config import CONSTANTS, ConfigurationError
 from pycalendar_api.domains.bdays import AsyncBDaysResource, BDaysResource
 from pycalendar_api.domains.tagged import AsyncTaggedCalendarResource, TaggedCalendarResource
 from pycalendar_api.utils import get_http_client, get_http_client_async
 
-pytestmark = pytest.mark.client
-
-
-@pytest.fixture(name='clear_settings_cache', autouse=True)
-def fx_clear_settings_cache():
-    load_settings.cache_clear()
-    yield
-    load_settings.cache_clear()
+pytestmark = [pytest.mark.client, pytest.mark.usefixtures('clear_settings_cache')]
 
 
 # ---- Constructors ----
@@ -48,6 +41,18 @@ def test_from_env_missing_key(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.delenv(CONSTANTS.APPLICATION_APIKEY, raising=False)
     with pytest.raises(ConfigurationError):
         CalendarApi.from_env()
+
+
+def test_configuration_errors_are_calendar_api_errors(monkeypatch: pytest.MonkeyPatch, tmp_path):
+    """`except CalendarAPIError` covers the configuration errors"""
+    monkeypatch.delenv(CONSTANTS.APPLICATION_APIKEY, raising=False)
+    with pytest.raises(CalendarAPIError):
+        CalendarApi.from_env()
+
+    with pytest.raises(CalendarAPIError):
+        CalendarApi.from_config_file(tmp_path / 'missing.toml')
+
+    assert issubclass(ConfigurationError, CalendarAPIConfigError)
 
 
 def test_from_config_file(tmp_path):

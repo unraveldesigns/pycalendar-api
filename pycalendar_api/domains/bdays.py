@@ -41,8 +41,8 @@ class BDaysCalls(BaseMixin):
     def _span_call(self, year: int, *, month: int=None, quarter: int=None, semester: int=None) -> ApiCall:
         args = (month, quarter, semester)
         t_args = sum([x is None for x in args])
-        # Au max un seul argument doit être renseigné.
-        # On compte les arguments nuls, Si 2 ou tous renseignés t_args = (0, 1)
+        # At most one argument must be provided.
+        # Count the None arguments: t_args is 0 or 1 when several of them are provided
         if t_args < 2:
             raise CalendarAPIParamError(f"Pass ONLY one of the args: `month` or `quarter` or `semester`, received: {month=}, {quarter=}, {semester=}")
 
@@ -65,9 +65,10 @@ class BDaysCalls(BaseMixin):
 
 
 class BDaysResource(SyncResourceMixin, BDaysCalls):
+    """Business days operations, available as `api.bdays`"""
 
     def between(self, start: datetime.date, end: datetime.date) -> DateSeries:
-        """Get the Business days between 2 dates
+        """Get the Business days (inclusive) between 2 dates
 
         Args:
             start (datetime.date): Start date
@@ -126,7 +127,7 @@ class BDaysResource(SyncResourceMixin, BDaysCalls):
 
     # ============ Spans =============
     def span(self, year: int, *, month: int=None, quarter: int=None, semester: int=None) -> CalSpan:
-        """Get the Start/End dates of periods (Quarters, Semesters, Months) in the form of ]`Start`, `End`] (Open-Close Interval).
+        """Get the Start/End dates of a period (Year, Semester, Quarter or Month) in the form of ]`Start`, `End`] (Open-Close Interval).
 
         - `Start`: The last Open Business day of the previous period
 

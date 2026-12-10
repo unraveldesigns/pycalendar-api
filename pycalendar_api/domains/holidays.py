@@ -37,6 +37,7 @@ class HolidaysCalls(BaseMixin):
 
 
 class HolidaysResource(SyncResourceMixin, HolidaysCalls):
+    """Holidays operations, available as `api.holidays`"""
 
     def year(self, year: int, *, holiday_type: CalHolidayType=None) -> list[Holiday]:
         """Get the holidays of a year
@@ -46,7 +47,7 @@ class HolidaysResource(SyncResourceMixin, HolidaysCalls):
             holiday_type (`CalHolidayType`): Optional filter on holiday type. See `CalHolidayType`
 
         Returns:
-            list[Holiday]: Ordered list of holidays of one year
+            list[Holiday]: Holidays of the year, not sorted by date
         """
         return self._fetch(self._year_call(year, holiday_type=holiday_type))
 
@@ -54,11 +55,11 @@ class HolidaysResource(SyncResourceMixin, HolidaysCalls):
         """Get the holidays of many years
 
         Args:
-            years (Iterable[int]): Iterable of years as int
+            years (Iterable[int]): Iterable of years as int, the API accepts 10 years at most
             holiday_type (`CalHolidayType`): Optional filter on holiday type. See `CalHolidayType`
 
         Returns:
-            list[Holiday]: Ordered list of holidays spanning many years
+            list[Holiday]: Holidays of all the years, not sorted by date
         """
         return self._fetch(self._years_call(years, holiday_type=holiday_type))
 

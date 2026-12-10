@@ -7,7 +7,7 @@ ERROR_STATUS = 'NOT RESPONDING - Check your connection'
 
 @dataclass
 class ApiHealth:
-    """Chack the status of the API. It doesn't need an APIKEY"""
+    """Status of the API. Does not require an API key"""
     api_status: str = None
     appname: str = CONSTANTS.APPLICATION_NAME
     timestamp: datetime.datetime = field(default_factory=datetime.datetime.now, init=False)

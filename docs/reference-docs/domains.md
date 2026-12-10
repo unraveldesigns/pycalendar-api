@@ -1,45 +1,61 @@
-# Endpoints adapters (Domains)
+# Resources
 
-Endpoints are grouped under tags which represent a domain exposed by the API.
+The operations of the API, grouped by domain. A resource is an attribute of the [client](client.md): `api.holidays`, `api.bdays`, `api.tagged`.
 
-Calendar API exposes 3 domains:
-
-- Holidays: Holidays related operations
-- Bdays: Business Days related operations
-- Tagged Calendar: Both of them merged, every day tagged with its kind. This is the whole calendar
-
-In the client side, the domains are represented as Resource adapters
-
-::: pycalendar_api.domains.base.BaseMixin
-    :docstring:
+## Sync resources
 
 ::: pycalendar_api.domains.holidays.HolidaysResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.bdays.BDaysResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.tagged.TaggedCalendarResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.health.HealthsResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ## Async resources
 
-`AsyncCalendarApi` uses the async counterparts of the resources above. They share the same requests (`ApiCall`) and the same models.
-
-::: pycalendar_api.domains.base.ApiCall
-    :docstring:
+The resources of `AsyncCalendarApi`. They share the requests and the models of the sync ones.
 
 ::: pycalendar_api.domains.holidays.AsyncHolidaysResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.bdays.AsyncBDaysResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.tagged.AsyncTaggedCalendarResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
 
 ::: pycalendar_api.domains.health.AsyncHealthsResource
-    :docstring:
+    options:
+      heading_level: 3
+      inherited_members: false
+
+## Internals
+
+The building blocks of the resources. You do not need them to use the client.
+
+::: pycalendar_api.domains.base.BaseMixin
+    options:
+      heading_level: 3
+
+::: pycalendar_api.domains.base.ApiCall
+    options:
+      heading_level: 3

@@ -54,7 +54,7 @@ class BaseMixin:
             raise CalendarAPIClientError(msg)
 
     def endpoint_by_operation(self, method: str) -> str:
-        """Retrieve the endpoint URL from the deined method key in URLS (self.endpoints)
+        """Retrieve the endpoint URL from the method key defined in URLS (self.endpoints)
         the key is in the form of {self.resource_name}:{method}.
 
         Args:
@@ -69,7 +69,7 @@ class BaseMixin:
         try:
             return self.endpoints[self._endpoint_key(method)]
         except KeyError as err:
-            msg = f"{method} not defined in self.endpoints de key={err}.\n{self.endpoints=}"
+            msg = f"{method} not defined in self.endpoints, key={err}.\n{self.endpoints=}"
             raise CalendarAPIParamError(msg)
 
     def host_url(self) -> str:
@@ -78,13 +78,13 @@ class BaseMixin:
         return str(self.client.base_url.join("/")).rstrip("/")
 
     def _endpoint_key(self, method: str) -> str:
-        """Construit la clé de l'endpoint défini par cette ressource en combinant resource_name et method
+        """Build the key of an endpoint of this resource from its `resource_name` and the method
 
         Args:
-            method (str): method one of (many, filter, mapping)
+            method (str): Operation key
 
         Returns:
-            str: `resource_name:method`. ie: emetteurs:one, emetteurs:mapping
+            str: `resource_name:method`. i.e: `bdays:next`, `holidays:year`
         """
         return f"{self.resource_name}:{method}"
 
@@ -112,7 +112,7 @@ class BaseMixin:
 
             return model_type(**d)
         except (AttributeError, TypeError):
-            msg = f"Error while instanciating {model_type}\nGot: {model_dict=}"
+            msg = f"Error while instantiating {model_type}\nGot: {model_dict=}"
             raise CalendarAPIStructError(msg)
 
     def _parse(self, call: ApiCall, response: Response) -> "ModelT | list[ModelT]":

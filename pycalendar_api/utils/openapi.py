@@ -2,15 +2,15 @@ from pathlib import Path
 
 
 def build_urls_from_openapi_schema(openapi_path: Path|str, fpath: Path|str, *, strip_base_api: bool=True) -> Path:
-    """Extrait les route_paths depuis le schema openapi.json téléchargé et les exporte vers un fichier Texte
+    """Extract the route paths of a downloaded `openapi.json` schema and export them to a text file
 
     Args:
-        openapi_path (Path | str): Chemin du schema openapi
-        fpath (Path | str): Chemin du fichier des URLS en texte
-        strip_base_api (bool, True): Strip les urls de Base Api (/api/v1)
+        openapi_path (Path | str): Path of the openapi schema
+        fpath (Path | str): Path of the text file
+        strip_base_api (bool, optional): Strip the base path of the API (`/api/v1`)
 
     Returns:
-        Path: Chemin absolu du fichier exporté
+        Path: Absolute path of the exported file
     """
     import json
 
@@ -29,5 +29,5 @@ def build_urls_from_openapi_schema(openapi_path: Path|str, fpath: Path|str, *, s
             else:
                 url_fd.writelines("\n".join(schema['paths'].keys()))
 
-    print(f"URLS extraits depuis openapi schema {openapi_path} vers -> {fpath}")
+    print(f"URLs extracted from the openapi schema {openapi_path} to -> {fpath}")
     return fpath

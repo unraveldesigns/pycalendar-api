@@ -3,7 +3,6 @@ import logging
 import ssl
 import urllib.request
 from pathlib import Path
-from typing import Any
 
 import httpx
 
@@ -78,13 +77,13 @@ def resolve_proxy(base_url: str="", proxy: str=None, trust_env: bool=True) -> st
     return proxies.get(url.scheme or "https") or proxies.get("all")
 
 
-def _client_options(
-    *, transport_cls: type, hook, base_url: str, headers: dict, cookies: dict,
+def _make_client[C: (httpx.Client, httpx.AsyncClient)](
+    client_cls: type[C], transport_cls: type, hook, *, base_url: str, headers: dict, cookies: dict,
     default_encoding: str, timeout: float, read_timeout: float|None, retries: int,
     verify: bool|str, cert: str|None, cert_key: str|None, proxy: str|None, trust_env: bool, follow_redirects: bool,
     transport, client_kwargs: dict,
-) -> dict[str, Any]:
-    """Keyword arguments of `httpx.Client` / `httpx.AsyncClient`, shared by both factories"""
+) -> C:
+    """Build a `httpx.Client` / `httpx.AsyncClient`, shared by both factories"""
     if transport is None:
         transport = transport_cls(
             retries=retries,
@@ -92,24 +91,21 @@ def _client_options(
             proxy=resolve_proxy(base_url, proxy=proxy, trust_env=trust_env),
         )
 
-    # User hooks run after ours
-    event_hooks = client_kwargs.pop("event_hooks", {})
-    event_hooks = {
-        "request": [hook, *event_hooks.get("request", [])],
-        "response": list(event_hooks.get("response", [])),
-    }
-    return {
-        "headers": build_client_headers(headers=headers),
-        "base_url": base_url,
-        "default_encoding": default_encoding,
-        "event_hooks": event_hooks,
-        "cookies": cookies,
-        "timeout": httpx.Timeout(timeout=timeout, read=read_timeout or timeout * 5),
-        "transport": transport,
-        "trust_env": trust_env,
-        "follow_redirects": follow_redirects,
+    clt = client_cls(
+        headers=build_client_headers(headers=headers),
+        base_url=base_url,
+        default_encoding=default_encoding,
+        cookies=cookies,
+        timeout=httpx.Timeout(timeout=timeout, read=timeout * 5 if read_timeout is None else read_timeout),
+        transport=transport,
+        trust_env=trust_env,
+        follow_redirects=follow_redirects,
         **client_kwargs,
-    }
+    )
+    # Our hook runs before the user ones
+    clt.event_hooks["request"].insert(0, hook)
+    logger.info("%s instanciated %s", client_cls.__name__, clt)
+    return clt
 
 
 def get_http_client(
@@ -132,20 +128,12 @@ def get_http_client(
         proxy (str, optional): Proxy URL (ie: `http://user:pass@proxy:3128`). See `resolve_proxy`
         trust_env (bool, optional): Use the proxy and certificates environment variables
         transport (httpx.BaseTransport, optional): Custom transport (tests...). Replaces the one built with `retries`, `verify`, `cert` and `proxy`
-        **client_kwargs: Extra `httpx.Client` arguments (`limits`, `auth`, `event_hooks`...)
+        **client_kwargs (Any): Extra `httpx.Client` arguments (`limits`, `auth`, `event_hooks`...)
 
     Returns:
         httpx.Client: Configured client
     """
-    clt = httpx.Client(**_client_options(
-        transport_cls=httpx.HTTPTransport, hook=add_timestamp, base_url=base_url, headers=headers, cookies=cookies,
-        default_encoding=default_encoding, timeout=timeout, read_timeout=read_timeout, retries=retries,
-        verify=verify, cert=cert, cert_key=cert_key, proxy=proxy, trust_env=trust_env, follow_redirects=follow_redirects,
-        transport=transport, client_kwargs=client_kwargs,
-    ))
-    msg = f"Sync Client instanciated {clt}"
-    logger.info(msg)
-    return clt
+    return _make_client(httpx.Client, httpx.HTTPTransport, add_timestamp, **locals())
 
 def get_http_client_async(
     base_url: str="", headers: dict=None, cookies: dict=None,
@@ -158,12 +146,4 @@ def get_http_client_async(
     Returns:
         httpx.AsyncClient: Configured async client
     """
-    clt = httpx.AsyncClient(**_client_options(
-        transport_cls=httpx.AsyncHTTPTransport, hook=add_timestamp_async, base_url=base_url, headers=headers, cookies=cookies,
-        default_encoding=default_encoding, timeout=timeout, read_timeout=read_timeout, retries=retries,
-        verify=verify, cert=cert, cert_key=cert_key, proxy=proxy, trust_env=trust_env, follow_redirects=follow_redirects,
-        transport=transport, client_kwargs=client_kwargs,
-    ))
-    msg = f"Async Client instanciated {clt}"
-    logger.info(msg)
-    return clt
+    return _make_client(httpx.AsyncClient, httpx.AsyncHTTPTransport, add_timestamp_async, **locals())

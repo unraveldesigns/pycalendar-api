@@ -17,17 +17,6 @@ class _BaseCalendarApi:
         self, apikey: str=None, config: Settings=None, *,
         transport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ):
-        """
-        Args:
-            apikey (str, optional): API key. Overrides the one of `config`
-            config (Settings, optional): Configuration. Default: `Settings()`
-            transport (optional): Custom `httpx` transport (tests...). Replaces the one built from the HTTP options
-            client_kwargs (dict, optional): Extra `httpx.Client` / `httpx.AsyncClient` arguments (`limits`, `auth`, `event_hooks`...)
-            **http_options: Override the `[http_client]` options of `config` (`proxy`, `timeout`, `verify`...). See `HTTPClientConfig`
-
-        Raises:
-            TypeError: Unknown HTTP option
-        """
         self.config = config or Settings()
         if apikey or http_options:
             # Do not mutate a shared (possibly cached by `load_settings`) configuration
@@ -48,13 +37,18 @@ class _BaseCalendarApi:
 
     @classmethod
     def from_env(cls, *, transport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions]) -> Self:
-        """Uses the API-KEY defined in the environment variable
+        """Use the API key of the `PYCALENDAR_APIKEY` environment variable
 
         Args:
-            transport, client_kwargs, **http_options: See the constructor
+            transport (optional): See the constructor
+            client_kwargs (dict, optional): See the constructor
+            **http_options: See the constructor
 
         Returns:
             Self: Configured instance
+
+        Raises:
+            ConfigurationError: The environment variable is not defined
         """
         conf = load_settings(from_env=True)
         return cls(config=conf, transport=transport, client_kwargs=client_kwargs, **http_options)
@@ -67,10 +61,15 @@ class _BaseCalendarApi:
 
         Args:
             fpath (str): Configuration path
-            transport, client_kwargs, **http_options: See the constructor. `http_options` override the file
+            transport (optional): See the constructor
+            client_kwargs (dict, optional): See the constructor
+            **http_options: See the constructor. They override the options of the file
 
         Returns:
             Self: Configured instance
+
+        Raises:
+            ConfigurationError: The file does not exist or cannot be read
         """
         conf = Settings.from_config_file(fpath)
         return cls(config=conf, transport=transport, client_kwargs=client_kwargs, **http_options)
@@ -102,6 +101,17 @@ class CalendarApi(_BaseCalendarApi):
         self, apikey: str=None, config: Settings=None, *,
         transport: httpx.BaseTransport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ):
+        """
+        Args:
+            apikey (str, optional): API key. Overrides the one of `config`
+            config (Settings, optional): Configuration. Default: `Settings()`
+            transport (optional): Custom `httpx` transport (tests...). Replaces the one built from the HTTP options
+            client_kwargs (dict, optional): Extra `httpx.Client` / `httpx.AsyncClient` arguments (`limits`, `auth`, `event_hooks`...)
+            **http_options: Override the `[http_client]` options of `config` (`proxy`, `timeout`, `verify`...). See `HTTPClientConfig`
+
+        Raises:
+            TypeError: Unknown HTTP option
+        """
         super().__init__(apikey=apikey, config=config, transport=transport, client_kwargs=client_kwargs, **http_options)
         # ------ Domains APIs ------
         self.bdays = BDaysResource(self.client)
@@ -123,6 +133,7 @@ class CalendarApi(_BaseCalendarApi):
         self.client.close()
 
     def health(self) -> ApiHealth:
+        """Status of the API. Does not require an API key"""
         return self.h.api()
 
     def openapi_schema(self, fpath: Path|str) -> Path:
@@ -151,6 +162,17 @@ class AsyncCalendarApi(_BaseCalendarApi):
         self, apikey: str=None, config: Settings=None, *,
         transport: httpx.AsyncBaseTransport=None, client_kwargs: dict=None, **http_options: Unpack[HTTPClientOptions],
     ):
+        """
+        Args:
+            apikey (str, optional): API key. Overrides the one of `config`
+            config (Settings, optional): Configuration. Default: `Settings()`
+            transport (optional): Custom `httpx` transport (tests...). Replaces the one built from the HTTP options
+            client_kwargs (dict, optional): Extra `httpx.Client` / `httpx.AsyncClient` arguments (`limits`, `auth`, `event_hooks`...)
+            **http_options: Override the `[http_client]` options of `config` (`proxy`, `timeout`, `verify`...). See `HTTPClientConfig`
+
+        Raises:
+            TypeError: Unknown HTTP option
+        """
         super().__init__(apikey=apikey, config=config, transport=transport, client_kwargs=client_kwargs, **http_options)
         # ------ Domains APIs ------
         self.bdays = AsyncBDaysResource(self.client)
@@ -172,6 +194,7 @@ class AsyncCalendarApi(_BaseCalendarApi):
         await self.client.aclose()
 
     async def health(self) -> ApiHealth:
+        """Status of the API. See `CalendarApi.health`"""
         return await self.h.api()
 
     async def openapi_schema(self, fpath: Path|str) -> Path:

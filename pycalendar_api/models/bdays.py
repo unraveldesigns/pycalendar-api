@@ -7,9 +7,9 @@ from pycalendar_api.utils import to_date
 
 @dataclass
 class DaysCount:
-    """Counts the number of business days between 2 dates.
+    """Number of business days between 2 dates.
 
-    start_date and end_date are open business days
+    `start_date` and `end_date` are the first and the last business days of the requested range
     """
     start_date: datetime.date = None
     end_date: datetime.date = None
@@ -31,9 +31,12 @@ class DaysCount:
 
 @dataclass
 class CalSpan:
-    """Represents the span of a period delimited by the interval start/end date (open day inclusive)
+    """Span of a period (year, semester, quarter or month) as the interval ]`start_date`, `end_date`]
 
-    i.e: `2026-S1` = CalSpan(year=2026, semester=1, start_date=2026-01-02, end_date=2026-06-30)
+    - `start_date`: last business day of the previous period, **excluded** from the period
+    - `end_date`: last business day of the period
+
+    i.e: `2026-S1` = CalSpan(year=2026, semester=1, start_date=2025-12-31, end_date=2026-06-30)
     """
     start_date: datetime.date = None
     end_date: datetime.date = None
@@ -55,10 +58,7 @@ class CalSpan:
 
     @property
     def key(self) -> str:
-        """A Unique key to identify the span. Takes the form of {year}-{span}{span-number}.
-
-        i.e: "2025-Q3", 2025-S1, 2025-M8
-        """
+        """Unique key of the span, i.e: `2025`, `2025-S1`, `2025-Q3`, `2025-M8`"""
         rv = str(self.year)
         if self.semester:
             return rv + f"-S{self.semester}"

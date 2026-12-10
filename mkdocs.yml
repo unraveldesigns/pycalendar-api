@@ -8,12 +8,13 @@ copyright: >
   Copyright &copy; 2026 Unravel Designs &nbsp;·&nbsp;
   <a href="https://calendar-api.ma" rel="noopener">calendar-api.ma</a>
 site_description: >-
-  Documentation du service Calendar API. Jours fériés et ouvrables du Maroc, prend en considération les fêtes
-  religieuses et exceptionnelles. Intégrez le dans vos calendriers, appilcations ou data pipelines pour les data engineers.
+  Documentation of PyCalendar API, the official Python client of Calendar API. Moroccan public holidays (national,
+  religious and exceptional) and business days for your calendars, applications and data pipelines.
 
 theme:
   language: en
   name: material
+  custom_dir: overrides
   logo: assets/img/logo.webp
   favicon: assets/img/favicon.ico
   icon:
@@ -38,6 +39,8 @@ theme:
         name: Switch to light mode
   features:
     - announce.dismiss
+    - content.code.copy
+    - content.tabs.link
     - content.tooltips
     - navigation.footer
     - navigation.indexes
@@ -58,16 +61,33 @@ theme:
 
 nav:
   - Home: index.md
+  - Getting Started: getting-started.md
+  - Guides:
+    - Holidays: 'guides/holidays.md'
+    - Business Days: 'guides/business-days.md'
+    - Tagged Calendar: 'guides/tagged-calendar.md'
+    - Async Client: 'guides/async.md'
+    - Configuration: 'guides/configuration.md'
+    - Error Handling: 'guides/error-handling.md'
   - How it Works: how-it-works.md
   - Reference:
+    - Client: 'reference-docs/client.md'
+    - Resources: 'reference-docs/domains.md'
     - Response Models: 'reference-docs/models.md'
-    - Exceptions: 'reference-docs/exceptions.md'
     - Properties: 'reference-docs/properties.md'
-    - Resource Adapters: 'reference-docs/domains.md'
+    - Exceptions: 'reference-docs/exceptions.md'
     - Config: 'reference-docs/config.md'
     - Utils: 'reference-docs/utils.md'
   - Changelog: CHANGELOG.md
   - License: LICENSE.md
+
+# Report the broken links and the pages missing from the nav
+validation:
+  nav:
+    omitted_files: warn
+  links:
+    anchors: warn
+    unrecognized_links: warn
 
 plugins:
   - search
@@ -76,7 +96,7 @@ plugins:
       handlers:
         python:
           # Where to find your sources, see "Finding modules".
-          paths: [pycalendar_api]
+          paths: [.]
           inventories:
             - https://docs.python.org/3/objects.inv
           options:
@@ -136,7 +156,14 @@ markdown_extensions:
   - attr_list
   - admonition
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
   - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
   - md_in_html
   - toc:
       permalink: true
