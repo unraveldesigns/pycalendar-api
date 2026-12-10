@@ -75,7 +75,7 @@ MO  TU  WE  TH  FR  SA  SU
 | --- | --- |
 | `BUSINESS` | Business day |
 | `WEEKEND` | Saturday or Sunday, **even when a holiday falls on it** |
-| `HOLIDAY` | Holiday falling on a weekday |
+| `HOLIDAY` | Holiday falling on a weekday, of any type (national, religious or exceptional) |
 
 A day has exactly one kind, so the `counts` always add up to the number of days of the period.
 
@@ -94,13 +94,6 @@ Jan 11 — Manifeste de l'Indépendance
 ```
 
 The label of an [estimated](holidays.md#follow-the-estimated-dates) religious holiday ends with ` (estimated)`.
-
-!!! warning "Exceptional holidays are not tagged"
-
-    The Tagged Calendar ignores the exceptional holidays, and tags them as regular days.
-    March 23rd, 2026 (bridge day of Aid al Fitr) is tagged `BUSINESS`, although it is a day off.
-
-    To compute business days, use [Business Days](business-days.md): it takes the exceptional holidays into account.
 
 ## See also
 

@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 - `client_kwargs`: the `limits`, `http1` and `http2` options of `httpx` were ignored
 
+### Documentation
+
+- Tagged Calendar: the API now tags the exceptional holidays as `HOLIDAY`
+
 ## [1.1.0](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.1.0) - 2026-12-10
 
 ### Bug Fixes

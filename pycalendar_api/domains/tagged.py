@@ -21,10 +21,7 @@ class TaggedCalendarCalls(BaseMixin):
 
 
 class TaggedCalendarResource(SyncResourceMixin, TaggedCalendarCalls):
-    """Tagged Calendar operations, available as `api.tagged`
-
-    Exceptional holidays are not tagged as holidays: use `BDaysResource` to compute business days.
-    """
+    """Tagged Calendar operations, available as `api.tagged`"""
 
     def year(self, year: int) -> TaggedYear:
         """Get the full calendar of a year, month by month, where every day is tagged

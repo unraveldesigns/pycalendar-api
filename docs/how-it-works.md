@@ -29,7 +29,7 @@ Saturdays and Sundays are days off. Officially only Sunday is, but since the eco
 | --- | --- | --- | --- |
 | **National or religious holiday** | Returned | Day off | `HOLIDAY` |
 | **Estimated religious holiday** | Returned, with the status `Estimated` | Day off | `HOLIDAY` |
-| **Exceptional holiday** | Returned | Day off | Not tagged: a regular day |
+| **Exceptional holiday** | Returned | Day off | `HOLIDAY` |
 | **Holiday on a weekend** | Returned | Day off | `WEEKEND`, with `is_holiday=True` |
 | **Weekend** | Not returned | Day off | `WEEKEND` |
 
