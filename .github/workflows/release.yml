@@ -5,12 +5,20 @@ on:
   push:
     tags:
       - "[0-9]+.[0-9]+.[0-9]+*"
+  # Creates the release of an existing tag, for instance when its changelog section was missing.
+  # "Re-run" would not do: it runs the workflow of the tag, this runs the one of the selected branch
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag, such as 1.1.2"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref_name }}
+  group: release-${{ inputs.tag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -19,10 +27,13 @@ jobs:
     permissions:
       contents: write
     env:
-      VERSION: ${{ github.ref_name }}
+      VERSION: ${{ inputs.tag || github.ref_name }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
     steps:
       - uses: actions/checkout@v5
         with:
+          # The tests and the build always use the code of the tag
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
           # setuptools_scm needs the history and the tags to compute the version
           fetch-depth: 0
 
@@ -33,15 +44,24 @@ jobs:
       - name: Extract changelog for this version
         run: |
           # Exact match on "## [VERSION]" (or "## VERSION"), so that 0.5.2 never matches 0.5.20
-          awk -v ver="$VERSION" '
-            /^## / {
-              if (found) exit
-              if (index($0, "## [" ver "]") == 1 || $0 == "## " ver || index($0, "## " ver " ") == 1) { found = 1; next }
-            }
-            found { print }
-          ' CHANGELOG.md > RELEASE_NOTES.md
+          extract() {
+            awk -v ver="$VERSION" '
+              /^## / {
+                if (found) exit
+                if (index($0, "## [" ver "]") == 1 || $0 == "## " ver || index($0, "## " ver " ") == 1) { found = 1; next }
+              }
+              found { print }
+            '
+          }
+          has_notes() { grep -q '[^[:space:]]' RELEASE_NOTES.md; }
 
-          if ! grep -q '[^[:space:]]' RELEASE_NOTES.md; then
+          extract < CHANGELOG.md > RELEASE_NOTES.md
+          # A section written after the tag, on the default branch
+          if ! has_notes && git show "origin/${DEFAULT_BRANCH}:CHANGELOG.md" 2>/dev/null | extract > RELEASE_NOTES.md && has_notes; then
+            echo "::notice file=CHANGELOG.md::Notes of ${VERSION} taken from the changelog of ${DEFAULT_BRANCH}"
+          fi
+
+          if ! has_notes; then
             echo "::error file=CHANGELOG.md::No entry found for version ${VERSION}. Add a '## [${VERSION}]' section before tagging."
             exit 1
           fi
@@ -63,10 +83,10 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
+          tag_name: ${{ env.VERSION }}
+          name: ${{ env.VERSION }}
           body_path: RELEASE_NOTES.md
           files: dist/*
           # PEP 440 pre-releases (a, b, rc, dev) are flagged as such on GitHub
-          prerelease: ${{ contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc') || contains(github.ref_name, 'dev') }}
+          prerelease: ${{ contains(env.VERSION, 'a') || contains(env.VERSION, 'b') || contains(env.VERSION, 'rc') || contains(env.VERSION, 'dev') }}
           fail_on_unmatched_files: true

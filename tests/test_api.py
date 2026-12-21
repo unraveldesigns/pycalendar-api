@@ -9,6 +9,8 @@ from pycalendar_api.domains.bdays import AsyncBDaysResource, BDaysResource
 from pycalendar_api.domains.tagged import AsyncTaggedCalendarResource, TaggedCalendarResource
 from pycalendar_api.utils import get_http_client, get_http_client_async
 
+from .conftest import FakeServer
+
 pytestmark = [pytest.mark.client, pytest.mark.usefixtures('clear_settings_cache')]
 
 
@@ -28,6 +30,27 @@ def test_custom_host_is_used_by_the_client():
         assert str(api.client.base_url) == 'https://staging.example.test/api/v1/'
         assert api.h.host_url() == 'https://staging.example.test'
         assert api.openapi_schema_url == 'https://staging.example.test/schema/openapi.json'
+
+
+@pytest.mark.parametrize("host", ['https://gw.corp/calendar', 'https://gw.corp/calendar/'])
+def test_host_with_a_path_prefix(fake_server: FakeServer, host: str):
+    """i.e. an internal gateway. The prefix was lost by the health check"""
+    fake_server.route('/calendar/health', {'api_status': 'UP'})
+    with CalendarApi('key', config=Settings(api={'host': host}), transport=httpx.MockTransport(fake_server)) as api:
+        assert str(api.client.base_url) == 'https://gw.corp/calendar/api/v1/'
+        assert api.health().api_status == 'UP'
+    assert str(fake_server.last.url) == 'https://gw.corp/calendar/health'
+
+
+@pytest.mark.anyio
+async def test_custom_health_endpoint(fake_server: FakeServer):
+    fake_server.route('/internal/healthz', {'api_status': 'UP'})
+    config = Settings(api={'health_endpoint': '/internal/healthz'})
+    with CalendarApi('key', config=config, transport=httpx.MockTransport(fake_server)) as api:
+        assert api.health().api_status == 'UP'
+    async with AsyncCalendarApi('key', config=config, transport=httpx.MockTransport(fake_server)) as api:
+        assert (await api.health()).api_status == 'UP'
+    assert {str(r.url) for r in fake_server.requests} == {'https://calendar-api.ma/internal/healthz'}
 
 
 def test_from_env(monkeypatch: pytest.MonkeyPatch):

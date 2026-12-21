@@ -52,8 +52,17 @@ write_to = "pycalendar_api/__version__.py"
 packages = ["pycalendar_api"]
 include-package-data = true
 
+[project.scripts]
+# Installed without the cli extra too: the entry point then explains how to install it
+pycalendar-api = "pycalendar_api.__main__:main"
+
 [project.optional-dependencies]
+cli = [
+  "rich",
+]
+
 dev = [
+  "pycalendar_api[cli]",
   "build",
   "twine",
   "ruff>=0.14.8",

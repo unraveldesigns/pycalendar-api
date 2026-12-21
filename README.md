@@ -19,6 +19,7 @@ Use it to fetch **Moroccan public holidays**, including the religious holidays o
 - **Sync and async** clients, with the same operations
 - **Typed results**: dataclasses, dates and enums instead of raw JSON
 - **Configurable**: proxy, timeouts, retries, CA bundles and client certificates
+- **Command line** (optional): create the configuration file, route to an internal server, check that the API is up
 
 ## Install
 
@@ -107,6 +108,15 @@ asyncio.run(main())
 2026-01-15
 ```
 
+### Command line
+
+```bash
+pip install "pycalendar-api[cli]"
+
+pycalendar-api init --api-key   # create the configuration file, the key is asked
+pycalendar-api health           # check that the API is up
+```
+
 ## Documentation
 
 | | |
@@ -117,6 +127,7 @@ asyncio.run(main())
 | [Tagged Calendar](https://docs.calendar-api.ma/guides/tagged-calendar/) | Calendar grids |
 | [Async Client](https://docs.calendar-api.ma/guides/async/) | `async` / `await` |
 | [Configuration](https://docs.calendar-api.ma/guides/configuration/) | Proxy, timeouts, certificates, configuration file |
+| [Command Line](https://docs.calendar-api.ma/guides/cli/) | Configuration file, internal server, health check |
 | [Error Handling](https://docs.calendar-api.ma/guides/error-handling/) | Exceptions to catch |
 | [How it Works](https://docs.calendar-api.ma/how-it-works/) | Estimated dates, weekends, years covered |
 

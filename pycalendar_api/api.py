@@ -67,6 +67,11 @@ class _BaseCalendarApi:
         return cls(config=conf, transport=transport, client_kwargs=client_kwargs, **http_options)
 
     @property
+    def _health_endpoints(self) -> dict:
+        """Endpoints of the Health domain, with the URL of the configuration"""
+        return {'health:api': self.config.api.health_url}
+
+    @property
     def openapi_schema_url(self) -> str:
         """URL of the Openapi schema (`openapi.json`), served at the host root"""
         return self.config.api.host.rstrip("/") + CONSTANTS.OPENAPI_SCHEMA_ENDPOINT
@@ -110,7 +115,7 @@ class CalendarApi(_BaseCalendarApi):
         self.bdays = BDaysResource(self.client)
         self.holidays = HolidaysResource(self.client)
         self.tagged = TaggedCalendarResource(self.client)
-        self.h = HealthsResource(self.client)
+        self.h = HealthsResource(self.client, endpoints=self._health_endpoints)
 
     def _create_client(self, transport: httpx.BaseTransport=None, client_kwargs: dict=None) -> httpx.Client:
         return self.config.create_http_client(transport=transport, client_kwargs=client_kwargs)
@@ -160,7 +165,7 @@ class AsyncCalendarApi(_BaseCalendarApi):
         self.bdays = AsyncBDaysResource(self.client)
         self.holidays = AsyncHolidaysResource(self.client)
         self.tagged = AsyncTaggedCalendarResource(self.client)
-        self.h = AsyncHealthsResource(self.client)
+        self.h = AsyncHealthsResource(self.client, endpoints=self._health_endpoints)
 
     def _create_client(self, transport: httpx.AsyncBaseTransport=None, client_kwargs: dict=None) -> httpx.AsyncClient:
         return self.config.create_http_client_async(transport=transport, client_kwargs=client_kwargs)

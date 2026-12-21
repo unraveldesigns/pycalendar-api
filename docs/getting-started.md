@@ -60,6 +60,8 @@ print(api.health().api_status)
 UP
 ```
 
+The [command line](guides/cli.md) does the same with `pycalendar-api health`.
+
 ## Create the client
 
 | How | Where the API key comes from |

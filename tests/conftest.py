@@ -11,6 +11,7 @@ from pycalendar_api.domains.urls import ENDPOINTS
 ChoicesScope = Literal['function', 'class', 'module', 'package', 'session']
 
 FAKE_APIKEY = "test-apikey"
+PROXY_ENV_VARS = ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'REQUEST_METHOD')
 
 
 @pytest.fixture(name='clear_settings_cache')
@@ -19,6 +20,14 @@ def fx_clear_settings_cache():
     load_settings.cache_clear()
     yield
     load_settings.cache_clear()
+
+
+@pytest.fixture(name='clear_proxy_env')
+def fx_clear_proxy_env(monkeypatch: pytest.MonkeyPatch):
+    """Isolate the test from the proxy variables of the machine running it"""
+    for var in PROXY_ENV_VARS:
+        monkeypatch.delenv(var, raising=False)
+        monkeypatch.delenv(var.lower(), raising=False)
 
 
 # ---- Live API (needs the PYCALENDAR_APIKEY environment variable) ----

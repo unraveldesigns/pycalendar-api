@@ -27,6 +27,12 @@ def get_app_version() -> dict:
     return rv
 
 
+def _parse_day_first(value: str) -> dt.datetime:
+    """Strings must not be interpreted as MM/DD/YYYY: the day is first, unless the string starts with a year"""
+    sep = next((s for s in '-/.' if s in value), ' ')
+    return parser.parse(value, dayfirst=int(value.split(sep)[0]) <= 31)
+
+
 def to_date(value: str|None) -> dt.date:
     """Convert a string to a date
 
@@ -59,22 +65,7 @@ def to_date(value: str|None) -> dt.date:
         pass
 
     try:
-        sep = ' '
-        dayfirst = True
-
-        if '-' in value:
-            sep = '-'
-        elif '/' in value:
-            sep = '/'
-        elif '.' in value:
-            sep = '.'
-
-        first, *sp_value = value.split(sep)
-        # Strings must not be interpreted as MM/DD/YYYY
-        if int(first) > 31:
-            dayfirst = False
-
-        return parser.parse(value, dayfirst=dayfirst).date()
+        return _parse_day_first(value).date()
 
     except (ValueError, parser.ParserError) as err:
         msg = f"to_date: Malformed date: {value}"
@@ -103,26 +94,11 @@ def to_datetime(value: str) -> dt.datetime:
         rv = dt.datetime.fromisoformat(str(value))
         return rv
 
+    if not isinstance(value, str):
+        return value
+
     try:
-        if isinstance(value, str):
-            sep = ' '
-            dayfirst = True
-
-            if '-' in value:
-                sep = '-'
-            elif '/' in value:
-                sep = '/'
-            elif '.' in value:
-                sep = '.'
-
-            first, *sp_value = value.split(sep)
-            if int(first) > 31:
-                dayfirst = False
-
-            return parser.parse(value, dayfirst=dayfirst)
-
-        else:
-            return value
+        return _parse_day_first(value)
 
     except (ValueError, parser.ParserError) as err:
         msg = f"to_datetime: Malformed date: {value}"

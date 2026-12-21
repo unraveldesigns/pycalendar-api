@@ -17,15 +17,25 @@ class ApiConfig(ConfigSection):
         host: URL of the server
         api_endpoint: Path of the API on the server
         api_key: API key, sent in the `X-API-KEY` header
+        health_endpoint: Path of the health check on the server, outside of `api_endpoint`
     """
     section: ClassVar = 'api'
     host: str = "https://calendar-api.ma"
-    api_endpoint: str = "/api/v1"
-    api_key: str = "UNDEFINED"
+    api_endpoint: str = CONSTANTS.API_ENDPOINT
+    api_key: str = CONSTANTS.NONE_VALUE
+    health_endpoint: str = CONSTANTS.HEALTH_ENDPOINT
 
     @property
     def api_base_url(self) -> str:
-        return f"{self.host}/{self.api_endpoint.lstrip('/')}"
+        return self._url(self.api_endpoint)
+
+    @property
+    def health_url(self) -> str:
+        return self._url(self.health_endpoint)
+
+    def _url(self, path: str) -> str:
+        """URL of a path on the server. `host` may have a path prefix, i.e. behind a gateway"""
+        return f"{self.host.rstrip('/')}/{path.lstrip('/')}"
 
     @property
     def api_key_header(self) -> dict:

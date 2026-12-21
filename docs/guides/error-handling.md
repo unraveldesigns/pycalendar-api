@@ -37,7 +37,7 @@ All of these are subclasses of `CalendarAPIError`:
 | `CalendarAPIClientError` | The API returned another error. The message is the one of the API |
 | `CalendarAPIParamError` | Invalid arguments, i.e. `span(2026, month=1, quarter=1)`. No request is sent |
 | `CalendarAPIStructError` | The response does not match the expected model |
-| `ConfigurationError` | `PYCALENDAR_APIKEY` is not defined, or the configuration file cannot be read |
+| `ConfigurationError` | `PYCALENDAR_APIKEY` is not defined, or the configuration file is missing, invalid or has an unknown option |
 
 `CalendarAPIAuthError` is itself a `CalendarAPIClientError`: catch it first.
 

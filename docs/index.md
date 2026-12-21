@@ -73,6 +73,10 @@ TaggedDaysCount(business_days=20, weekend_days=9, holidays=2)
 
     Proxy, timeouts, retries, certificates, configuration file
 
+-   :material-console: **[Command Line](guides/cli.md)**
+
+    Create the configuration file, route to an internal server, check that the API is up
+
 -   :material-alert-circle-outline: **[Error Handling](guides/error-handling.md)**
 
     Which exceptions to catch, and when

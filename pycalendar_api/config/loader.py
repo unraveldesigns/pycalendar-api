@@ -1,3 +1,4 @@
+import logging
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -5,6 +6,10 @@ from pathlib import Path
 from .constants import CONSTANTS
 from .exceptions import ConfigurationError
 from .settings import Settings
+
+logger = logging.getLogger(__name__)
+
+CONFIG_NAME = f"{CONSTANTS.APPLICATION_NAME}{CONSTANTS.CONFIG_EXTENSION}"
 
 
 def select_confdir_path() -> Path:
@@ -15,12 +20,21 @@ def select_confdir_path() -> Path:
     """
     config_dir = os.environ.get(CONSTANTS.APPLICATION_HOME_KEY)
     if config_dir:
-        print(f'Load Settings: Using {CONSTANTS.APPLICATION_HOME_KEY=}')
+        logger.info('Load Settings: Using %s', CONSTANTS.APPLICATION_HOME_KEY)
         return Path(config_dir)
     else:
         config_dir = Path.home() / CONSTANTS.APPLICATION_NAME
-        print(f'Config directory path = {config_dir}')
+        logger.info('Config directory path = %s', config_dir)
         return config_dir
+
+
+def default_config_path() -> Path:
+    """Path of the default configuration file, whether it exists or not. See `select_confdir_path`
+
+    Returns:
+        Path: `pycalendar-api.toml` in the configuration directory
+    """
+    return select_confdir_path() / CONFIG_NAME
 
 
 def get_config_path() -> Path:
@@ -34,15 +48,11 @@ def get_config_path() -> Path:
     Raises:
         ConfigurationError: The file does not exist
     """
-    fname = f"{CONSTANTS.APPLICATION_NAME}{CONSTANTS.CONFIG_EXTENSION}"
-    confdir = select_confdir_path()
-    if not confdir.exists():
-        confdir.mkdir(exist_ok=True, parents=True)
-
-    fpath = confdir / fname
+    fpath = default_config_path()
+    fpath.parent.mkdir(exist_ok=True, parents=True)
 
     if not fpath.exists():
-        msg = f"Configuration file {fname} not found in the directory {confdir}"
+        msg = f"Configuration file {fpath.name} not found in the directory {fpath.parent}"
         raise ConfigurationError(msg)
 
     return fpath

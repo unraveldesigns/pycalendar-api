@@ -1,3 +1,4 @@
+import logging
 import tomllib
 from dataclasses import asdict, dataclass, fields
 from pathlib import Path
@@ -8,6 +9,8 @@ import tomlkit as tk
 from .constants import CONSTANTS
 from .exceptions import ConfigurationError
 from .utils import dict_to_toml, toml_doc_to_dict
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -43,8 +46,7 @@ class ConfigSection:
             if include_section and self.section != 'root':
                 dico = {self.section: dico}
             fpath.write_text(tk.dumps(dico, sort_keys=sort_keys), encoding=self.encoding)
-            msg = f"Configuration of {self.section} saved to the file -> {fpath}"
-            print(msg)
+            logger.info("Configuration of %s saved to the file -> %s", self.section, fpath)
         except tk.exceptions.TOMLKitError as err:
             raise ConfigurationError(err)
 
@@ -60,7 +62,7 @@ class ConfigSection:
             ConfigSection: Instance configured from the file
 
         Raises:
-            ConfigurationError: The file does not exist or cannot be read
+            ConfigurationError: The file does not exist, cannot be read, is not a valid toml or has an unknown option
         """
         fpath = Path(fpath)
         if not fpath.exists():
@@ -68,14 +70,23 @@ class ConfigSection:
 
         dico = {}
         try:
-            with open(fpath) as fd:
+            with open(fpath, encoding=cls.encoding) as fd:
                 dico = tomllib.loads(fd.read())
 
             dico = toml_doc_to_dict(dico)
         except PermissionError:
             msg = f"Permission denied: {fpath=}"
             raise ConfigurationError(msg)
+        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as err:
+            raise ConfigurationError(f"The configuration file is not a valid toml: {fpath}. {err}") from err
 
+        try:
+            return cls._from_dict(dico, with_section=with_section)
+        except TypeError as err:
+            raise ConfigurationError(f"Unknown option in the configuration file {fpath}. {err}") from err
+
+    @classmethod
+    def _from_dict(cls, dico: dict, *, with_section: bool) -> "ConfigSection":
         if cls.section == 'root':
             return cls(**dico)
 

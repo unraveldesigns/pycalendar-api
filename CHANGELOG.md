@@ -5,15 +5,38 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.2.0](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.2.0) - 2026-12-19
+
+### Features
+
+- Command line `pycalendar-api`, installed with the optional `cli` extra (`pip install "pycalendar-api[cli]"`):
+    - `init` creates the default configuration file
+    - `route` sends the requests to another server, such as an internal gateway
+    - `env` prints the environment variables for a shell, or writes a `.env` file
+    - `health` checks that the API is up, the exit code can be used in a script
+- New `[api]` option `health_endpoint`: path of the health check on the server. Versions up to 1.1.2 cannot read a file containing it
 
 ### Bug Fixes
 
-- `client_kwargs`: the `limits`, `http1` and `http2` options of `httpx` were ignored
+- `health()` lost the path prefix of a custom `host`: with `https://gw.corp/calendar`, it called `https://gw.corp/health`. A trailing `/` in `host` is also accepted
+- An invalid configuration file, or an unknown option in it, raises `ConfigurationError` instead of `TOMLDecodeError` and `TypeError`
+- The messages printed when the configuration is loaded or saved are now logged, at the `INFO` level
+
+### Documentation
+
+- New guide: Command Line
+
+## [1.1.2](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.1.2) - 2026-12-10
 
 ### Documentation
 
 - Tagged Calendar: the API now tags the exceptional holidays as `HOLIDAY`
+
+## [1.1.1](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.1.1) - 2026-12-10
+
+### Bug Fixes
+
+- `client_kwargs`: the `limits`, `http1` and `http2` options of `httpx` were ignored
 
 ## [1.1.0](https://gitlab.com/ud-labs/py-calendar-api/-/releases/1.1.0) - 2026-12-10
 

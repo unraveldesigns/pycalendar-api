@@ -10,7 +10,7 @@ import httpx
 import pytest
 
 from pycalendar_api import AsyncCalendarApi, CalendarApi, HTTPClientConfig, Settings
-from pycalendar_api.config import CONSTANTS, HTTPClientOptions, load_settings
+from pycalendar_api.config import CONSTANTS, ConfigurationError, HTTPClientOptions, load_settings
 from pycalendar_api.utils import get_http_client, get_http_client_async
 from pycalendar_api.utils.http_client import build_ssl_context, resolve_proxy
 
@@ -20,15 +20,11 @@ pytestmark = pytest.mark.client
 
 PROXY = "http://user:pass@proxy.test:3128"
 ENV_PROXY = "http://env-proxy.test:8080"
-PROXY_ENV_VARS = ('HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY', 'NO_PROXY', 'REQUEST_METHOD')
 
 
 @pytest.fixture(name='clean_env', autouse=True)
-def fx_clean_env(monkeypatch: pytest.MonkeyPatch, clear_settings_cache):
-    """Isolate the tests from the proxy variables of the machine running them"""
-    for var in PROXY_ENV_VARS:
-        monkeypatch.delenv(var, raising=False)
-        monkeypatch.delenv(var.lower(), raising=False)
+def fx_clean_env(monkeypatch: pytest.MonkeyPatch, clear_settings_cache, clear_proxy_env):
+    """Isolate the tests from the cached settings and the proxy variables of the machine running them"""
     return monkeypatch
 
 
@@ -71,6 +67,14 @@ def test_toml_round_trip(tmp_path):
     conf = Settings.from_config_file(fpath).http_client
     assert (conf.proxy, conf.verify, conf.timeout) == (PROXY, certifi.where(), 2.5)
     assert conf.cert is None, "Unset options must be read back as None"
+
+
+@pytest.mark.parametrize("content", ['[api', '[api]\nunknown = 1\n', '[unknown]\n'])
+def test_invalid_file_raises_a_configuration_error(tmp_path, content: str):
+    fpath = tmp_path / 'pycalendar-api.toml'
+    fpath.write_text(content)
+    with pytest.raises(ConfigurationError, match="pycalendar-api.toml"):
+        Settings.from_config_file(fpath)
 
 
 # ---- Client overrides ----

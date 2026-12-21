@@ -11,9 +11,9 @@ class HealthsCalls(BaseMixin):
     endpoints = ENDPOINTS
 
     def _api_call(self) -> ApiCall:
-        # The health endpoint is served at the host root, outside of the `/api/v1` base url
-        url = self.host_url() + self.endpoint_by_operation('api')
-        return ApiCall(url, model_type=ApiHealth)
+        # `join` keeps an absolute URL as is, and resolves a path from the host root: the health check is outside of `/api/v1`
+        url = self.client.base_url.join(self.endpoint_by_operation('api'))
+        return ApiCall(str(url), model_type=ApiHealth)
 
 
 class HealthsResource(SyncResourceMixin, HealthsCalls):

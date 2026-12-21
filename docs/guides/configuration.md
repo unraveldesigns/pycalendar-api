@@ -69,9 +69,30 @@ verify = "/etc/ssl/certs/corp-ca.pem"
 api = CalendarApi.from_config_file("pycalendar-api.toml")
 ```
 
+The [command line](cli.md) creates this file with all the options: `pycalendar-api init`.
+
 !!! warning
 
     The file contains your API key: do not commit it.
+
+### Server
+
+The `[api]` section also defines the server, if you reach the API through an internal gateway:
+
+| Option | Default | Description |
+| --- | --- | --- |
+| `host` | `"https://calendar-api.ma"` | URL of the server, with its path prefix if it has one |
+| `api_endpoint` | `"/api/v1"` | Path of the API on the server |
+| `health_endpoint` | `"/health"` | Path of the health check on the server |
+
+```toml title="pycalendar-api.toml"
+[api]
+api_key = "YOUR_API_KEY"
+host = "https://gateway.corp/calendar"
+health_endpoint = "/internal/healthz"
+```
+
+`from_env()` ignores these options: use `from_config_file()` or `load_settings()`. An unknown option, or an invalid file, raises `ConfigurationError`.
 
 ### Default location
 
@@ -128,4 +149,5 @@ True
 
 ## See also
 
+- [Command Line](cli.md): create the file, test the connection
 - Reference: [Config](../reference-docs/config.md), [`CalendarApi`](../reference-docs/client.md#pycalendar_api.api.CalendarApi)

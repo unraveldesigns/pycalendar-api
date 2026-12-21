@@ -67,6 +67,7 @@ nav:
     - Tagged Calendar: 'guides/tagged-calendar.md'
     - Async Client: 'guides/async.md'
     - Configuration: 'guides/configuration.md'
+    - Command Line: 'guides/cli.md'
     - Error Handling: 'guides/error-handling.md'
   - How it Works: how-it-works.md
   - Reference:
